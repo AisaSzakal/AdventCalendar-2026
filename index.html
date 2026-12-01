@@ -160,10 +160,12 @@ dialog:not(.card-mode) #dlg-card{display:none}
 .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.22),transparent 55%)}
 .hint{margin-top:34px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:0;animation:hintin .8s 1.4s forwards}
 @keyframes hintin{to{opacity:.6}}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px;opacity:0;pointer-events:none;transition:opacity .5s .5s}
-.scene[data-flipped] .links{opacity:1;pointer-events:auto}
-.clink{color:var(--ink);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(217,211,195,.35);padding:9px 16px}
-.clink:hover,.clink:focus-visible{border-color:var(--lit);color:var(--lit);outline:none}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px;opacity:0;animation:linksin .8s 1.7s forwards}
+@keyframes linksin{to{opacity:1}}
+.clink{display:inline-block;color:#efe9d8;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--lit);border-radius:999px;padding:12px 24px;box-shadow:0 0 26px rgba(244,178,75,.28);transition:background .3s,color .3s,box-shadow .3s}
+.clink::after{content:" \2192"}
+.clink:hover,.clink:focus-visible{background:var(--lit);color:#1a1209;box-shadow:0 0 40px rgba(244,178,75,.5);outline:none}
 .cbtn{position:fixed;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px)}
 
 
@@ -253,7 +255,9 @@ const CONFIG = {
    ===================================================================== */
 const WINDOWS = [
   { day: 1,  ratio: 0.70, content: { type: "postcard", title: "Képeslap Eindhovenből", front: "assets/postcard/front1.jpeg", back: "assets/postcard/back1.jpg" } },
-  { day: 2,  ratio: 1.00, content: { title: "Day two", type: "text", body: "A recipe will go here." } },
+  { day: 2,  ratio: 1.00, content: { type: "postcard", title: "Karácsonyi lejátszási lista",
+    front: "assets/postcard/front2.jpeg", back: "assets/postcard/back2.png",
+    links: [{ label: "Lejátszási lista megnyitása", href: "assets/christmas_playlist_friends_and_fam.pdf" }] } },
   { day: 3,  ratio: 0.60, scale: 1.1, content: { title: "Day three", type: "text", body: "Placeholder." } },
   { day: 4,  ratio: 0.85, content: { title: "Day four", type: "text", body: "Placeholder." } },
   { day: 5,  ratio: 0.75, content: { title: "Day five", type: "text", body: "Placeholder." } },
@@ -430,18 +434,23 @@ const dlg = document.getElementById("dlg");
 function buildCard(c) {
   return `<div class="scene"><div class="float"><div class="tilt">
       <div class="card" tabindex="0" role="button" aria-label="Képeslap, kattints a megfordításhoz">
-        <div class="face front"><img alt="A képeslap eleje" src="${c.front}"><i class="glare"></i></div>
-        <div class="face back"><img alt="A képeslap hátulja" src="${c.back}"><i class="glare"></i></div>
+        <div class="face front"><img alt="A képeslap eleje" data-src="${c.front}"><i class="glare"></i></div>
+        <div class="face back"><img alt="A képeslap hátulja" data-src="${c.back}"><i class="glare"></i></div>
       </div></div><i class="cshadow"></i></div>
       <p class="hint">kattints a képeslapra, hogy megfordítsd</p>
       <div class="links">${(c.links || []).map(l => `<a class="clink" href="${l.href}" ${l.download ? "download" : 'target="_blank" rel="noopener"'}>${l.label}</a>`).join("")}</div></div>
     <button class="cbtn" type="button">Bezár</button>`;
 }
+function variants(src) {                         // "front2.jpeg" also tries .jpg / .png / .webp
+  const m = src.match(/^(.*)\.(\w+)$/), base = m ? m[1] : src;
+  return [...new Set([...(m ? [src] : []), ...["jpeg", "jpg", "png", "webp"].map(e => `${base}.${e}`)])];
+}
 function wireCard() {
   const card = dlg.querySelector(".card");
   const front = card.querySelector(".front img");                 // card takes the proportions of the front image
   const setRatio = () => { if (front.naturalWidth) card.style.setProperty("--ar", (front.naturalWidth / front.naturalHeight).toFixed(4)); };
-  front.complete ? setRatio() : front.addEventListener("load", setRatio);
+  front.addEventListener("load", setRatio);
+  card.querySelectorAll(".face img").forEach(im => loadFirst(im, variants(im.dataset.src)));
   const flip = () => { card.classList.toggle("flipped"); card.closest(".scene").toggleAttribute("data-flipped", card.classList.contains("flipped")); };
   card.addEventListener("click", flip);
   card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
