@@ -133,12 +133,12 @@ dialog button:hover{border-color:var(--lit);color:var(--lit)}
 
 
 /* ---- postcard: floats out of the window, tilts with the pointer, flips on click ---- */
-dialog.card-mode{width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;background:transparent;border:0;box-shadow:none;overflow:hidden}
+dialog.card-mode{width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;background:transparent;border:0;box-shadow:none;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
 dialog.card-mode[open]{animation:none}
 dialog.card-mode::backdrop{background:rgba(4,7,6,.9);backdrop-filter:blur(6px)}
 dialog.card-mode #dlg-img,dialog.card-mode h2,dialog.card-mode .meta,dialog.card-mode .body,dialog.card-mode form{display:none}
 dialog:not(.card-mode) #dlg-card{display:none}
-#dlg-card{height:100%;display:grid;place-items:center;perspective:1700px}
+#dlg-card{min-height:100%;padding:56px 0;box-sizing:border-box;display:grid;place-items:center;perspective:1700px}
 .scene,.float,.tilt,.card{transform-style:preserve-3d}
 .scene{display:flex;flex-direction:column;align-items:center;animation:fly 1.2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fly{
@@ -194,6 +194,39 @@ dialog:not(.card-mode) #dlg-card{display:none}
   dialog:not(.card-mode){width:92vw;padding:24px 22px}
 }
 
+/* ---- story box under a postcard ---- */
+dialog button.clink{font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#efe9d8;background:none;
+  border:1px solid var(--lit);border-radius:999px;padding:12px 24px;cursor:pointer;box-shadow:0 0 26px rgba(244,178,75,.28)}
+dialog button.clink:hover,dialog button.clink:focus-visible{background:var(--lit);color:#1a1209;border-color:var(--lit);outline:none}
+.storybtn::after{content:" +"}
+.storybtn[aria-expanded="true"]::after{content:" \2212"}
+.sf-panel{width:min(92vw,520px);margin-top:18px;padding:22px;background:rgba(14,21,20,.88);border:1px solid rgba(244,178,75,.28);box-shadow:0 0 60px rgba(244,178,75,.12)}
+.sf-panel:not([hidden]){animation:up .5s both}
+.sf-panel .sf p.intro{font-size:17px}
+.sf-panel .sf textarea{min-height:120px;font-size:18px}
+
+/* ---- mini stories: writing form (day 9) and reading list (day 24) ---- */
+.sf{display:grid;gap:14px}
+.sf p.intro{font-family:var(--serif);font-size:19px;line-height:1.5;margin-bottom:4px}
+.sf label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.sf textarea,.sf input[type=text]{width:100%;background:rgba(239,233,216,.05);color:var(--ink);border:1px solid rgba(239,233,216,.3);border-radius:0;padding:14px;outline:none;transition:border-color .3s}
+.sf textarea{min-height:170px;resize:vertical;font-family:var(--serif);font-size:20px;line-height:1.5}
+.sf input[type=text]{font:inherit;font-size:14px;padding:11px 14px}
+.sf textarea:focus,.sf input[type=text]:focus{border-color:var(--lit)}
+.sf .count{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.55;text-align:right;margin-top:-8px}
+.sf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sf .note{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.5;line-height:1.6}
+.sf .send,.sf .again{justify-self:start;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#efe9d8;background:none;
+  border:1px solid var(--lit);border-radius:999px;padding:12px 26px;cursor:pointer;box-shadow:0 0 26px rgba(244,178,75,.25);transition:background .3s,color .3s}
+.sf .send:hover,.sf .again:hover{background:var(--lit);color:#1a1209}
+.sf .send:disabled{opacity:.5;cursor:wait}
+.sf .msg{font-family:var(--serif);font-size:19px;line-height:1.5}
+.sf .msg.err{color:#f0a58a}
+.story{padding:22px 0;border-top:1px solid rgba(239,233,216,.2)}
+.story:first-child{border-top:0;padding-top:0}
+.story p{font-family:var(--serif);font-size:20px;line-height:1.5;white-space:pre-wrap}
+.story cite{display:block;margin-top:10px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -225,7 +258,7 @@ dialog:not(.card-mode) #dlg-card{display:none}
   <h2 id="dlg-title"></h2>
   <p class="meta" id="dlg-meta"></p>
   <div class="body" id="dlg-body"></div>
-  <form method="dialog"><button>Close</button></form>
+  <form method="dialog"><button>Bezár</button></form>
   <div id="dlg-card"></div>
 </dialog>
 
@@ -238,6 +271,10 @@ const CONFIG = {
   spread: { landscape: 2.3, portrait: 3.2 },  // page height as a multiple of the screen height (scroll length)
   fill: { landscape: 0.6, portrait: 1.4 },   // window size: their total area as a share of ONE screen (bigger = bigger windows)
   gap: 40,              // minimum air (px) the layout tries to keep between windows
+  // MINI STORIES (day 9 collects them, day 24 shows them)
+  storyEndpoint: "https://formspree.io/f/xeakodpg",   // PASTE YOUR FULL FORM ADDRESS, e.g. "https://formspree.io/f/abcdwxyz"
+  storyKey: "",         // only for Web3Forms: your access key (leave "" for Formspree)
+  storyMax: 600,        // max characters per story
   seed: 24,             // change for a different scatter; same seed = same layout
   // ASSET FILENAMES: relative to index.html. Change the two patterns below if your names change.
   files: {                       // {n} = the day number; both "01" and "1" are tried automatically
@@ -264,7 +301,7 @@ const WINDOWS = [
   { day: 4,  ratio: 0.85, content: { type: "postcard", title: "warmdrinks",
     front: "assets/postcard/front4.jpeg", back: "assets/postcard/back4.jpeg",
     links: [{ label: "ital receptek", href: "assets/warmdrinks.pdf" }] } },
-  { day: 5,  ratio: 0.75, content:  { type: "postcard", title: "party",
+  { day: 5,  ratio: 0.75, content: { type: "postcard", title: "party",
     front: "assets/postcard/front5.jpeg", back: "assets/postcard/back5.jpeg",
     links: [{ label: "party ötletek", href: "assets/partyotletek.pdf" }] } },
   { day: 6,  ratio: 1.20, content: { type: "postcard", title: "dekor",
@@ -276,7 +313,11 @@ const WINDOWS = [
   { day: 8,  ratio: 0.90, content: { type: "postcard", title: "film",
     front: "assets/postcard/front8.jpeg", back: "assets/postcard/back8.jpeg",
     links: [{ label: "Filmek", href: "assets/movies.pdf" }] } },
-  { day: 9,  ratio: 0.55, scale: 1.15, content: { title: "Day nine", type: "text", body: "Placeholder." } },
+  // day 9: a postcard, with the story writing box under it (opens with the button)
+  { day: 9,  ratio: 0.55, scale: 1.15, content: { type: "postcard", title: "Írj egy rövid történetet!",
+    front: "assets/postcard/front9.jpeg", back: "assets/postcard/back9.jpeg",
+    story: { button: "Írd meg a történeted",
+      intro: "Lehet teljesen spontán, bármi, ami most eszedbe jut, télhez vagy a karácsonyhoz kapcsolódik és szívesen megosztanád. A végén, ha szeretnéd, hagyj egy nevet is, de ha nem, az is teljesen rendben van." } } },
   { day: 10, ratio: 1.05, content: { title: "Day ten", type: "text", body: "Placeholder." } },
   { day: 11, ratio: 0.75, content: { title: "Day eleven", type: "text", body: "Placeholder." } },
   { day: 12, ratio: 0.80, content: { title: "Day twelve", type: "text", body: "Placeholder." } },
@@ -450,14 +491,15 @@ function buildCard(c) {
         <div class="face back"><img alt="A képeslap hátulja" data-src="${c.back}"><i class="glare"></i></div>
       </div></div><i class="cshadow"></i></div>
       <p class="hint">kattints a képeslapra, hogy megfordítsd</p>
-      <div class="links">${(c.links || []).map(l => `<a class="clink" href="${l.href}" ${l.download ? "download" : 'target="_blank" rel="noopener"'}>${l.label}</a>`).join("")}</div></div>
+      <div class="links">${(c.links || []).map(l => `<a class="clink" href="${l.href}" ${l.download ? "download" : 'target="_blank" rel="noopener"'}>${l.label}</a>`).join("")}${c.story ? `<button class="clink storybtn" type="button" aria-expanded="false">${esc(c.story.button || "Írj egy történetet")}</button>` : ""}</div>
+      ${c.story ? '<div class="sf-panel" hidden></div>' : ""}</div>
     <button class="cbtn" type="button">Bezár</button>`;
 }
 function variants(src) {                         // "front2.jpeg" also tries .jpg / .png / .webp
   const m = src.match(/^(.*)\.(\w+)$/), base = m ? m[1] : src;
   return [...new Set([...(m ? [src] : []), ...["jpeg", "jpg", "png", "webp"].map(e => `${base}.${e}`)])];
 }
-function wireCard() {
+function wireCard(c) {
   const card = dlg.querySelector(".card");
   const front = card.querySelector(".front img");                 // card takes the proportions of the front image
   const setRatio = () => { if (front.naturalWidth) card.style.setProperty("--ar", (front.naturalWidth / front.naturalHeight).toFixed(4)); };
@@ -467,6 +509,16 @@ function wireCard() {
   card.addEventListener("click", flip);
   card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
   dlg.querySelector(".cbtn").addEventListener("click", () => dlg.close());
+  const sb = dlg.querySelector(".storybtn"), panel = dlg.querySelector(".sf-panel");     // story box under the card
+  if (sb && panel) {
+    let built = false;
+    sb.addEventListener("click", () => {
+      const open = panel.hidden;
+      panel.hidden = !open; sb.setAttribute("aria-expanded", String(open));
+      if (open && !built) { renderStoryForm(panel, c.story); built = true; }
+      if (open) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    });
+  }
 }
 // the card leans toward the pointer and catches the light
 dlg.addEventListener("pointermove", e => {
@@ -480,16 +532,83 @@ dlg.addEventListener("pointermove", e => {
   card.style.setProperty("--gy", ((e.clientY - r.top) / r.height * 100).toFixed(0) + "%");
 });
 
+/* ---- mini stories ---- */
+const DRAFT_KEY = "advent-story-draft", SENT_KEY = "advent-story-sent";
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+                del: k => { try { localStorage.removeItem(k); } catch {} } };
+const esc = t => t.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+async function sendStory(text, name) {
+  if (!CONFIG.storyEndpoint) throw new Error("no-endpoint");
+  const fd = new FormData();
+  fd.append("story", text); fd.append("name", name || "(név nélkül)");
+  fd.append("subject", "Új mini történet – adventi naptár"); 
+  if (CONFIG.storyKey) fd.append("access_key", CONFIG.storyKey);
+  const r = await fetch(CONFIG.storyEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("http " + r.status);
+}
+
+function renderStoryForm(body, c) {
+  const max = CONFIG.storyMax;
+  const showThanks = () => {
+    body.innerHTML = `<div class="sf"><p class="msg">Köszönöm! A történeted megérkezett.</p><button class="again" type="button">Még egyet írok</button></div>`;
+    body.querySelector(".again").onclick = showForm;
+  };
+  const showForm = () => {
+    body.innerHTML = `<div class="sf">
+      <p class="intro">${esc(c.intro || "")}</p>
+      <textarea maxlength="${max}" placeholder="Egyszer volt, hol nem volt…" aria-label="A történeted"></textarea>
+      <div class="count"></div>
+      <label for="sf-name">Neved vagy beceneved (nem kötelező)</label>
+      <input id="sf-name" type="text" maxlength="40" autocomplete="off">
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg err" hidden></p>
+      <button class="send" type="button">Elküldöm</button></div>`;
+    const ta = body.querySelector("textarea"), nm = body.querySelector("#sf-name"), cnt = body.querySelector(".count");
+    const err = body.querySelector(".err"), btn = body.querySelector(".send"), hp = body.querySelector(".hp");
+    ta.value = store.get(DRAFT_KEY) || "";
+    const upd = () => { cnt.textContent = `${ta.value.length} / ${max}`; store.set(DRAFT_KEY, ta.value); };
+    ta.addEventListener("input", upd); upd();
+    btn.onclick = async () => {
+      const text = ta.value.trim(); err.hidden = true;
+      if (text.length < 10) { err.textContent = "Írj legalább néhány szót."; err.hidden = false; return; }
+      if (hp.value) return showThanks();                           // a bot filled the hidden field: pretend it worked
+      btn.disabled = true; btn.textContent = "Küldés…";
+      try { await sendStory(text, nm.value.trim()); store.del(DRAFT_KEY); store.set(SENT_KEY, "1"); showThanks(); }
+      catch (e) {
+        err.textContent = e.message === "no-endpoint" ? "A küldés még nincs beállítva (hiányzik a storyEndpoint a CONFIG-ban)."
+                                                      : "Nem sikerült elküldeni. Próbáld újra egy kicsit később.";
+        err.hidden = false; btn.disabled = false; btn.textContent = "Elküldöm"; console.warn(e);
+      }
+    };
+  };
+  store.get(SENT_KEY) && !store.get(DRAFT_KEY) ? showThanks() : showForm();
+}
+
+async function renderStories(body, c) {
+  body.innerHTML = `<p class="msg" style="font-family:var(--serif);font-size:19px">Betöltés…</p>`;
+  try {
+    const r = await fetch(c.src, { cache: "no-store" });
+    const list = (await r.json()).filter(x => x && x.text);
+    body.innerHTML = list.length
+      ? list.map(x => `<div class="story"><p>${esc(x.text)}</p><cite>${esc(x.name || "névtelen")}</cite></div>`).join("")
+      : `<p style="font-family:var(--serif);font-size:19px">A történetek hamarosan megérkeznek.</p>`;
+  } catch { body.innerHTML = `<p style="font-family:var(--serif);font-size:19px">A történetek hamarosan megérkeznek.</p>`; }
+}
+
 function openWindow(w, el) {
   const c = w.content, body = document.getElementById("dlg-body");
   const isCard = c.type === "postcard";
   dlg.classList.toggle("card-mode", isCard);
   document.getElementById("dlg-card").innerHTML = isCard ? buildCard(c) : "";
-  if (isCard) wireCard();
+  if (isCard) wireCard(c);
   document.getElementById("dlg-title").textContent = c.title;
-  document.getElementById("dlg-meta").textContent = `${w.day} December`;
+  document.getElementById("dlg-meta").textContent = `December ${w.day}.`;
   body.innerHTML = "";
-  if (c.type === "image") {
+  if (c.type === "story-form") renderStoryForm(body, c);
+  else if (c.type === "stories") renderStories(body, c);
+  else if (c.type === "image") {
     const img = new Image(); img.src = c.src; img.alt = c.title; body.append(img);
   } else {
     const p = document.createElement("p"); p.textContent = c.body; body.append(p);
@@ -507,7 +626,7 @@ function openWindow(w, el) {
   document.body.append(bloom);
   setTimeout(() => dlg.showModal(), 280);
 }
-dlg.addEventListener("click", e => { if (e.target === dlg || (dlg.classList.contains("card-mode") && !e.target.closest(".card,.cbtn,.links"))) dlg.close(); });
+dlg.addEventListener("click", e => { if (e.target === dlg || (dlg.classList.contains("card-mode") && !e.target.closest(".card,.cbtn,.links,.sf-panel"))) dlg.close(); });
 
 /* =====================================================================
    7. COUNTDOWN: time until the next window opens (local midnight)
