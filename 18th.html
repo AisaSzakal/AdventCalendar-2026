@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A tökéletes karácsonyi napom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+@property --s1{syntax:"<color>";inherits:true;initial-value:#1f2b40}
+@property --s2{syntax:"<color>";inherits:true;initial-value:#b98a7c}
+@property --bld{syntax:"<color>";inherits:true;initial-value:#2d3a4d}
+:root{
+  --ink:#2a2218; --soft:#6b5d48; --paper:#f1e9d6; --amber:#f4b24b; --amber-d:#b9731f; --cream:#efe9d8;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --display:"Archivo Black","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;background:#0b100f}
+body{font-family:var(--sans);color:var(--ink);overflow-x:hidden}
+
+/* ---------- the world: sky, sun/moon, stars, snow, skyline ---------- */
+.sky{position:fixed;inset:0;background:linear-gradient(var(--s1),var(--s2));transition:--s1 2.2s ease,--s2 2.2s ease}
+.stars{position:fixed;inset:0 0 40% 0;opacity:0;transition:opacity 2.2s;
+  background:
+    radial-gradient(1.2px 1.2px at 8% 20%,#fff,transparent),radial-gradient(1px 1px at 18% 9%,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 31% 26%,#fff,transparent),radial-gradient(1px 1px at 44% 8%,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 57% 18%,#fff,transparent),radial-gradient(1px 1px at 69% 10%,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 81% 24%,#fff,transparent),radial-gradient(1px 1px at 92% 12%,#fff,transparent),
+    radial-gradient(1px 1px at 25% 38%,#fff,transparent),radial-gradient(1px 1px at 74% 40%,#fff,transparent)}
+.orb{position:fixed;width:72px;height:72px;border-radius:50%;transform:translate(-50%,-50%);
+  transition:left 2.4s ease,top 2.4s ease,background 2.4s,box-shadow 2.4s}
+.snow i{position:fixed;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.55;
+  animation:fall var(--d) linear var(--dl) infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),108vh,0)}}
+.city{position:fixed;left:0;right:0;bottom:0;height:min(36vh,360px);pointer-events:none}
+.city svg{width:100%;height:100%;display:block}
+.bld{fill:var(--bld)}
+.snowcap{fill:#e9e7dd;opacity:.95}
+.win{fill:rgba(10,18,30,.5);transition:fill 1.4s,stroke 1.4s}
+.win.on{fill:#f6bd62;stroke:rgba(246,189,98,.4);stroke-width:4}
+.bulb{animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.35}}
+
+/* ---------- the storybook page ---------- */
+main{position:relative;z-index:3;min-height:100dvh;display:grid;place-items:center;padding:64px 16px 18vh}
+.card{position:relative;width:min(94vw,660px);background:var(--paper);border-radius:3px;padding:clamp(22px,4vw,40px);
+  box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 90px rgba(244,178,75,.18)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px rgba(110,80,30,.25)}
+.view{position:relative;z-index:1;animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.prog{display:flex;gap:4px;margin:10px 0 24px}
+.prog span{flex:1;height:3px;background:rgba(42,34,24,.15);transition:background .6s}
+.prog span.on{background:var(--amber-d)}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:-.02em;line-height:1.02;font-size:clamp(32px,8vw,58px);margin:18px 0 14px}
+.lede{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(20px,3.6vw,25px);line-height:1.35;color:#3d3224;margin-bottom:26px}
+.prompt{font-family:var(--serif);font-weight:600;font-size:clamp(25px,4.6vw,34px);line-height:1.12;margin-bottom:6px}
+.choices{display:grid;gap:10px;margin-top:20px}
+.choice{position:relative;text-align:left;font:500 clamp(18px,3.2vw,20px)/1.25 var(--serif);color:var(--ink);cursor:pointer;
+  padding:14px 16px 14px 48px;background:rgba(255,255,255,.28);border:1px solid rgba(42,34,24,.38);border-radius:0;
+  transition:border-color .25s,background .25s,transform .25s}
+.choice b{position:absolute;left:16px;top:17px;font:700 10px var(--sans);letter-spacing:.1em;color:var(--amber-d)}
+.choice:hover,.choice:focus-visible{border-color:var(--amber-d);background:rgba(244,178,75,.2);transform:translateY(-1px);outline:none}
+.picked{font-family:var(--serif);font-style:italic;font-weight:500;font-size:18px;color:var(--soft);border-left:2px solid var(--amber);padding-left:12px;margin:18px 0 18px}
+.scene-text{font-family:var(--serif);font-weight:500;font-size:clamp(22px,4vw,28px);line-height:1.32;margin-bottom:26px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.btn{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cream);background:#1d1710;border:1px solid #1d1710;border-radius:999px;padding:13px 26px;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.btn:hover,.btn:focus-visible{background:var(--amber);border-color:var(--amber);color:#1a1209;outline:none}
+.btn.ghost{background:none;color:var(--ink);border-color:rgba(42,34,24,.45)}
+.btn.ghost:hover{background:var(--amber);border-color:var(--amber)}
+.back{font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);background:none;border:0;cursor:pointer;padding:6px 0}
+.back:hover{color:var(--amber-d)}
+
+/* ---------- the postcard at the end ---------- */
+.postcard{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;margin:18px 0 26px}
+.msg .dear{font-family:var(--serif);font-weight:600;font-style:italic;font-size:26px;margin-bottom:10px}
+.msg p{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(18px,3vw,20px);line-height:1.42;margin-bottom:12px}
+.msg .sign{margin-top:16px;color:var(--soft)}
+.side{border-left:1px dashed rgba(42,34,24,.4);padding-left:20px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.stamp{width:84px;height:auto;transform:rotate(2deg)}
+.pm{width:96px;height:auto;margin:-34px 0 0 38px;opacity:.7;transform:rotate(-8deg)}
+.addr{width:100%;margin-top:auto}
+.addr span{display:block;border-bottom:1px solid rgba(42,34,24,.4);height:26px;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--soft)}
+@media (max-width:640px){.postcard{grid-template-columns:1fr}.side{border-left:0;border-top:1px dashed rgba(42,34,24,.4);padding:16px 0 0;flex-direction:row;flex-wrap:wrap;align-items:flex-end}.pm{margin:0 0 0 -30px}.addr{flex:1 1 140px}}
+
+/* ---------- choice pictures ---------- */
+/* ---------- choice pictures ---------- */
+.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin-top:16px; margin-left: 10%;}
+.choice{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px; }
+.tile{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1;max-height:132px;background:#1d2a45;overflow:hidden;border:1px solid rgba(42,34,24,.45)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile b{position:absolute;left:5px;top:5px;z-index:2;min-width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:var(--paper);font:700 9px var(--sans);color:var(--amber-d)}
+.tile.ph::before{content:"";position:absolute;left:27%;top:22%;width:46%;height:54%;background:#f6bd62;box-shadow:0 0 20px rgba(246,189,98,.75)}
+.tile.ph::after{content:"";position:absolute;left:27%;top:22%;width:46%;height:54%;
+  background:linear-gradient(#1d2a45,#1d2a45) center/2px 100% no-repeat,linear-gradient(#1d2a45,#1d2a45) center/100% 2px no-repeat}
+.lbl{flex:1;font-size:clamp(14px,2.2vw,16px);line-height:1.2}
+.picked{display:flex;align-items:center;gap:16px;border-left:0;padding-left:0;margin:18px 0}
+.picked .tile{width:clamp(96px,26vw,140px);max-height:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="stars" id="stars"></div><div class="orb" id="orb"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="city"><svg id="city" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
+<main><div class="card" id="card" aria-live="polite"></div></main>
+
+<script>
+/* =====================================================================
+   THE STORY: edit the text here. Each choice has
+     t     = what the player clicks
+     scene = the little scenario shown after they choose
+     frag  = one sentence for the final postcard (past tense, "you")
+   ===================================================================== */
+const STAGES = [
+ { time:"06:30", name:"Ébredés", prompt:"Karácsony reggel van. Hogyan ébredsz?", choices:[
+  { t:"",
+    scene:"A madarak, a fűtés, sőt talán még a szomszédok előtt is ébren vagy. Lábujjhegyen osonsz el a fa mellett, és próbálsz nem belekezdeni a tevékenykedések tömegébe.",
+    frag:"A madarak előtt ébredtél, lábujjhegyen elosontál a fa mellett, átgondoltad a napot, de nem bírtad tovább, és beindítottad a kávéfőzőt." },
+  { t:"",
+    scene:"Még egy órát az ágyban maradsz: megtalálod a párna tökéletes szögét. A fa ráér, ahogy a díszek is.",
+    frag:"Még egy órát ágyban maradtál, mert a karácsony végül is pihenőnap." },
+  { t:"",
+    scene:"Valami meleg, vajas illat szivárog be az ajtód alatt. Mosoly a szádon, érdemes felkelni.",
+    frag:"A kávé illatára ébredtél, és zokniban követted a folyosón." },
+  { t:"",
+    scene:"Csend van, tompán világítanak a lámpák, és délig senki nem vár tőled semmit. Jó reggelt kívánsz a fának, tökéletes.",
+    frag:"Egyedül töltötted a reggelt a békés, szépen feldíszített otthonodban." } ]},
+
+ { time:"08:30", name:"Reggeli", prompt:"Milyen a tökéletes karácsonyi reggelid?", choices:[
+  { t:"",
+    scene:"A croissant morzsái mindenhol landolnak, csak a tányérodon nem. A kávé forró, de a tej pont kellemesen lehűti.",
+    frag:"Friss péksütemény, kávé és ráérős reggel." },
+  { t:"",
+    scene:"Valaki a kezében tartott vajat keresi, más a pirítóst ette meg, de mindenki az asztal körül ül. Hangos zűrzavar, és pont így tökéletes.",
+    frag:"Közös családi reggeli, mindenki az asztal körül, a ritka pillanatok egyike." },
+  { t:"",
+    scene:"A valaki által ajándékba hozott sütit a forró csokiba mártod, a karácsonyi pizsama meg rajtad. Dietetikusok nem szívesen látott vendégek.",
+    frag:"Tegnapról maradt süti és forró csoki, pizsamában." },
+  { t:"",
+    scene:"Úgy kötöd fel a kötényt, mint egy tévés séf, recept nélkül, megérzéseidre hallgatva. Három lábas, egy időzítő és egy titkos terv: mindent megkóstolni „minőségellenőrzés” címén, és nyugodt vagy.",
+    frag:"Kihagytad a reggelit, és nekiláttál az ünnepi lakomának, mindent megkóstolva a minőségellenőrzés kedvéért." } ]},
+
+ { time:"10:30", name:"Készülődés", prompt:"Hogyan készülsz a napra?", choices:[
+  { t:"",
+    scene:"Selyem, egy jó ing, a fülbevaló, amit „alkalmakra” tartogatsz. Az alkalom a nappali, te pedig nagyszerűen festesz az előszobai tükörben.",
+    frag:"Szépen felöltöztél, pedig sehová sem mentél." },
+  { t:"",
+    scene:"Bátor és határozott döntés. A pizsamád sok mindenen átment veled, miért a karácsony maradna ki? A zsebek keksznek valók.",
+    frag:"Egész nap a kedvenc pizsamádban voltál, és kitartottál a döntésed mellett." },
+  { t:"",
+    scene:"Hideg levegő, nyikorgó csizma, egy idegen, aki úgy biccent feléd, mintha közös titkot őriznétek. Van is: ti már kint vagytok, miközben mindenki más még a konyhában sürög.",
+    frag:"Sétáltál egyet a téli hidegben, kiszellőztetted kicsit a fejed." },
+  { t:"",
+    scene:"Egy régi lemez mellett készülsz a napra. Valaki előbb ollót kér, aztán létrát, majd rejtélyes módon egy habverőt.",
+    frag:"Segítettél az utolsó simításokban, karácsonyi zenére hajtogatva a szalvétákat." } ]},
+
+ { time:"15:00", name:"Program", prompt:"Mivel telik a délután?", choices:[
+  { t:"",
+    scene:"Egy baráti játékból bírósági dráma lesz. Valaki banki csalással vádol valakit. Senki nem áll fel, amíg ki nem hirdetik a győztest, amit különben senki nem fog elfogadni.",
+    frag:"Délután a társasjátékok indokolatlanul versengővé és kissé hangossá váltak, micsoda nyugodt délután." },
+  { t:"",
+    scene:"Minden sort ismersz, és szándékosan fél másodperccel korábban mondod. Ugyanannál a jelenetnél sírsz, mint mindig, aztán a fel nem vágott hagymára fogod.",
+    frag:"Délután megnézted a kedvenc karácsonyi filmedet, szerencsére körülötted már mindenki látta, szóval nem te spoilerezted el." },
+  { t:"",
+    scene:"Csendesek az utcák, sorra kigyúlnak a fények az ablakokban, minden ház másképp világít. Azon tanakodsz, hogy milyen élet zajlik másoknál.",
+    frag:"Délután csendes utcákon sétáltál, és történeteket találtál ki a fénylő ablakok mögött." },
+  { t:"",
+    scene:"Végre nem csinálsz semmit, és ez csodásan sikerül. Egy könyv tetőként pihen a mellkasodon, a lemez serceg, az óra pedig csak kattog.",
+    frag:"Délután olvastál, zenét hallgattál, és lementél zenbe." } ]},
+
+ { time:"18:00", name:"Vacsora", prompt:"Mi kerül az ünnepi vacsoraasztalra?", choices:[
+  { t:"",
+    scene:"Minden ételnek története és kijelölt helye van az asztalon. A mártásos tál diplomataként jár körbe. Valaki azt mondja, „egy falatot sem bírok már”, aztán kipróbálja mind a négy desszertet.",
+    frag:"A vacsora hagyományos lakoma volt, minden ismerős fogás a maga helyén." },
+  { t:"",
+    scene:"Az asztal olyan, mint egy kis világtérkép: egy kis tikka masala, mellette egy flan, amellett pedig a vadas, illetve a többi rejtélyes fogás, amelyeket senki nem tud kimondani.",
+    frag:"Hosszú vacsora volt, ahol mindenki hozott valami mást, és semmi nem veszett kárba." },
+  { t:"",
+    scene:"Három fogás, vasalt szalvéták, pont megfelelő magasságú gyertyák. Minden falatot lassan ízlelsz, mint a saját étteremkritikusod, és minden csillagot magadnak ítélsz oda.",
+    frag:"A vacsora kicsi és gyönyörűen elkészített volt, néhány fogással, a terítéktől kezdve minden tökéletesen kivitelezve." },
+  { t:"",
+    scene:"Palacsinta vacsorára, egy ajtó méretű sajttál és egy leves, amire október óta vágysz. A hagyományok elmaradtak.",
+    frag:"Vacsorára minden kedvenc ételed került, a karácsonyi hagyományok pedig opcionálisak voltak." } ]},
+
+ { time:"21:30", name:"Este", prompt:"Hogyan telik az este?", choices:[
+  { t:"",
+    scene:"A takarókból élőlényhez hasonló fészek épül. A nasik vándorolnak a kanapén. Félúton valaki horkolni kezd, majd esküszik rá, hogy csak „pihentette a szemét”.",
+    frag:"Este takarókból, nasikból és forró italokból fészek épült a film köré, valaki pedig pont elaludt a művészfilm izgalmai közepette." },
+  { t:"",
+    scene:"A tányérok eltűntek, de senki nem mozdul. A gyertyák leégnek, a beszélgetés emlékektől butaságokon át valami igazán fontosig jut, végül vitával zárul, de senki nem megy haza mérgesen.",
+    frag:"Este az asztalnál hosszú beszélgetés alakult ki." },
+  { t:"",
+    scene:"Minden utcának megvan a maga véleménye a fényekről. Egy ház annyira világít, hogy talán az űrből is látszik. Zsebre dugott kesztyűvel megállsz előtte, és elismerően biccentesz.",
+    frag:"Este kimentél megnézni a fényeket, a legextrábban kivilágított háznak pedig 10/10 pontot ítéltél oda." },
+  { t:"",
+    scene:"Valaki megtalálja a hangszórót, valaki a jó lejátszási listát, a szomszéd pedig megjelenik egy tányérral. Kilenc órára a nappali táncparketté változik, és senki nem tudja, ki találta ki.",
+    frag:"Este felhangosítottátok a zenét, a szomszéd tányérral érkezett, az ünneplés pedig nem akart véget érni." } ]},
+
+ { time:"23:00", name:"Lefekvés előtt", prompt:"Még egy utolsó pillanat, mielőtt kialszanak a fények…", choices:[
+  { t:"",
+    scene:"Egy darabig csak tartod a tollat. Aztán megérkezik a válasz, leírod, és valahogy könnyebbnek érzed magad.",
+    frag:"Lefekvés előtt leírtad az este fejleményeit, hogy az utókornak is megmaradjon." },
+  { t:"",
+    scene:"Két csörgés után meghallod a hangját: kicsit recseg, kicsit távoli, de nem bánod. Egy órát beszélgettek a semmiről, és olyan, mintha egy szobában lennétek.",
+    frag:"Lefekvés előtt felhívtál valakit, akivel nem tölthetted együtt a karácsonyt." },
+  { t:"",
+    scene:"A kis lámpa, egy fejezet, és a ház apró nyikorgásokkal megnyugszik körülötted. Kétszer olvasod el ugyanazt az oldalt, itt az idő pihenni.",
+    frag:"Lefekvés előtt olvastál egy fejezetet a kedvenc könyvedből, és élvezted a csendet." },
+  { t:"",
+    scene:"A fejed a párnára ér, a szemed már lecsukva. A „micsoda nap” és a „fogmosás is kéne” között már el is aludtál. A fények nélküled hunyorognak tovább.",
+    frag:"Mielőtt kimondhattad volna, hogy „micsoda nap”, már elaludtál, kimerülten, de boldogan." } ]},
+];
+
+/* Choice pictures: each choice shows a little square picture. Put the file at
+   assets/18/<stage number>-<choice number>.jpg  (stage 1, choice 1 = assets/18/1-1.jpg)
+   or set your own with  img:"assets/18/anything.jpg"  on that choice. .jpg/.jpeg/.png/.webp all work.
+   No file yet = a little glowing-window placeholder. */
+
+/* The sky, sun/moon and glowing windows change through the day. One entry per stage. */
+const SCENES = [   // at = minutes since midnight; each stage uses the nearest one
+ { at:390,  s1:"#1f2b40", s2:"#b98a7c", bld:"#2d3a4d", x:14, y:38, c:"#f6c27a", g:"rgba(246,194,122,.55)", stars:.1, lit:.10 },   // 06:30 dawn
+ { at:510,  s1:"#3f5a78", s2:"#e0c3a0", bld:"#3a4a5e", x:24, y:30, c:"#f8d08c", g:"rgba(248,208,140,.55)", stars:0,  lit:.16 },
+ { at:630,  s1:"#5f84a0", s2:"#dadcd4", bld:"#4a5a6d", x:36, y:22, c:"#fbe3b0", g:"rgba(251,227,176,.5)",  stars:0,  lit:.14 },
+ { at:750,  s1:"#7da0b8", s2:"#e8e6dc", bld:"#56667a", x:50, y:17, c:"#fff0c8", g:"rgba(255,240,200,.5)",  stars:0,  lit:.10 },   // noon
+ { at:900,  s1:"#6f93ae", s2:"#ead6b2", bld:"#4d5d72", x:64, y:21, c:"#fbdca0", g:"rgba(251,220,160,.5)",  stars:0,  lit:.20 },
+ { at:1080, s1:"#35456a", s2:"#c9835d", bld:"#2c384e", x:78, y:34, c:"#f2a65a", g:"rgba(242,166,90,.6)",   stars:.2, lit:.45 },   // dusk
+ { at:1170, s1:"#1d2a45", s2:"#7a5a58", bld:"#222d41", x:86, y:30, c:"#e8ecf2", g:"rgba(232,236,242,.35)",stars:.7, lit:.62 },
+ { at:1290, s1:"#101a2e", s2:"#2b3a52", bld:"#1a2434", x:74, y:20, c:"#e8ecf2", g:"rgba(232,236,242,.35)",stars:1,  lit:.78 },   // night
+ { at:1380, s1:"#080d14", s2:"#16202d", bld:"#141c29", x:58, y:15, c:"#e8ecf2", g:"rgba(232,236,242,.3)", stars:1,  lit:.92 },   // late night
+];
+
+/* ---------- build the world ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+(function buildCity(){
+  const r=rng(11); let x=-20, out="";
+  while(x<1220){
+    const w=80+Math.floor(r()*60), h=150+Math.floor(r()*170), y=382-h;
+    out+=`<rect class="bld" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="snowcap" x="${x-3}" y="${y-5}" width="${w+6}" height="9" rx="4"/>`;
+    for(let wy=y+18; wy<350; wy+=27) for(let wx=x+13; wx<x+w-19; wx+=23)
+      out+=`<rect class="win" data-r="${r().toFixed(3)}" x="${wx}" y="${wy}" width="11" height="15" rx="1"/>`;
+    if(r()<.2){const tx=x+w/2-11;                           // a little water tower, like in the inspo
+      out+=`<g class="bld" fill="var(--bld)"><rect x="${tx}" y="${y-40}" width="22" height="24"/><polygon points="${tx-2},${y-40} ${tx+24},${y-40} ${tx+11},${y-52}"/><rect x="${tx+3}" y="${y-16}" width="2" height="12"/><rect x="${tx+17}" y="${y-16}" width="2" height="12"/></g>`;}
+    x+=w+Math.floor(r()*8);
+  }
+  out+=`<rect y="380" width="1200" height="20" fill="#e3e2d8"/>`;
+  let pts="", bulbs="";                                     // a string of fairy lights
+  for(let s=0;s<4;s++) for(let t=0;t<=1.001;t+=.1){const px=s*300+300*t, py=34+54*Math.sin(Math.PI*t); pts+=`${pts?"L":"M"}${px.toFixed(1)} ${py.toFixed(1)} `;
+    if(t<1) bulbs+=`<circle class="bulb" cx="${px.toFixed(1)}" cy="${(py+4).toFixed(1)}" r="3" fill="${(s+Math.round(t*10))%2?"#ffd9a0":"#f4b24b"}" style="animation-delay:${((s*10+Math.round(t*10))%7)*.4}s"/>`;}
+  out+=`<path d="${pts}" fill="none" stroke="rgba(20,20,20,.55)" stroke-width="1"/>${bulbs}`;
+  document.getElementById("city").innerHTML=out;
+})();
+(function buildSnow(){
+  const r=rng(5); let h="";
+  for(let i=0;i<34;i++) h+=`<i style="--x:${(r()*100).toFixed(1)}vw;--s:${(2+r()*3).toFixed(1)}px;--d:${(9+r()*9).toFixed(1)}s;--dl:-${(r()*14).toFixed(1)}s;--dx:${(r()*60-30).toFixed(0)}px"></i>`;
+  document.getElementById("snow").innerHTML=h;
+})();
+function setScene(time,litBoost=0){
+  const m=(([h,mi])=>h*60+ +mi)(time.split(":")), s=SCENES.reduce((a,b)=>Math.abs(b.at-m)<Math.abs(a.at-m)?b:a), root=document.documentElement.style, o=document.getElementById("orb").style;
+  root.setProperty("--s1",s.s1); root.setProperty("--s2",s.s2); root.setProperty("--bld",s.bld);
+  o.left=s.x+"%"; o.top=s.y+"%"; o.background=`radial-gradient(circle,${s.c} 40%,transparent 72%)`; o.boxShadow=`0 0 90px 30px ${s.g}`;
+  document.getElementById("stars").style.opacity=s.stars;
+  const lit=Math.min(1,s.lit+litBoost);
+  document.querySelectorAll("#city .win").forEach(w=>w.classList.toggle("on",+w.dataset.r<lit));
+}
+
+/* ---------- the game ---------- */
+const card=document.getElementById("card"), N=STAGES.length;
+let picks=[];                                               // index of the chosen option per stage
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const prog=n=>`<div class="prog">${STAGES.map((_,k)=>`<span class="${k<n?"on":""}"></span>`).join("")}</div>`;
+const show=html=>{card.innerHTML=`<div class="view">${html}</div>`; card.scrollIntoView({block:"nearest"});};
+
+const tileSrc=(i,k)=>STAGES[i].choices[k].img||`assets/18/${i+1}-${k+1}.jpg`;
+function variants(src){const m=src.match(/^(.*)\.(\w+)$/),b=m?m[1]:src;return[...new Set([...(m?[src]:[]),...["jpg","jpeg","png","webp"].map(e=>`${b}.${e}`)])]}
+function loadTile(tile,src){                               // picture if it exists, glowing-window placeholder if not
+  const urls=variants(src), im=new Image(); let n=0; im.alt="";
+  im.onload=()=>tile.prepend(im);
+  im.onerror=()=>{ if(++n<urls.length) im.src=urls[n]; else tile.classList.add("ph"); };
+  im.src=urls[0];
+}
+function intro(){
+  picks=[]; setScene("06:30");
+  show(`<div class="meta"><span>Válaszd a saját kalandodat</span><span>${N} pillanat</span></div>
+    <h1>A tökéletes<br>karácsonyi napom</h1>
+    <p class="lede">Egy egész nap az első ásítástól az utolsó gyertyáig. Nincsenek pontok, nincsenek helyes válaszok, csak a te karácsonyod, bárhogyan is ünnepled.</p>
+    <div class="row"><button class="btn" id="go">Kezdjük a napot →</button></div>`);
+  document.getElementById("go").onclick=()=>choose(0);
+}
+function choose(i){
+  const st=STAGES[i]; setScene(st.time);
+  show(`<div class="meta"><span>${st.time} · ${st.name}</span><span>${i+1} / ${N}</span></div>${prog(i)}
+    <h2 class="prompt">${st.prompt}</h2>
+    <div class="choices">${st.choices.map((c,k)=>`<button class="choice" data-k="${k}" aria-label="${"ABCD"[k]} válasz${c.t?": "+esc(c.t):""}"><span class="tile"><b>${"ABCD"[k]}</b></span>${c.t?`<span class="lbl">${esc(c.t)}</span>`:""}</button>`).join("")}</div>
+    ${i>0?`<div class="row" style="margin-top:18px"><button class="back" id="back">← Vissza</button></div>`:""}`);
+  card.querySelectorAll(".choice").forEach((b,k)=>{ b.onclick=()=>outcome(i,k); loadTile(b.querySelector(".tile"),tileSrc(i,k)); });
+  const bk=document.getElementById("back"); if(bk) bk.onclick=()=>{picks.pop(); choose(i-1);};
+}
+function outcome(i,k){
+  picks[i]=k; const st=STAGES[i], c=st.choices[k]; setScene(st.time,.12);        // the choice lights a few more windows
+  show(`<div class="meta"><span>${st.time} · ${st.name}</span><span>${i+1} / ${N}</span></div>${prog(i+1)}
+    <div class="picked"><span class="tile"></span>${c.t?`<span class="lbl">${esc(c.t)}</span>`:""}</div><p class="scene-text">${esc(c.scene)}</p>
+    <div class="row"><button class="btn" id="next">${i<N-1?"Tovább →":"Lássuk a napomat →"}</button><button class="back" id="redo">Másképp döntök</button></div>`);
+  loadTile(card.querySelector(".picked .tile"),tileSrc(i,k));
+  document.getElementById("next").onclick=()=>i<N-1?choose(i+1):finale();
+  document.getElementById("redo").onclick=()=>{picks.pop(); choose(i);};
+  document.getElementById("next").focus({preventScroll:true});
+}
+function finale(){
+  setScene("23:00",.08);
+  const f=picks.map((k,i)=>STAGES[i].choices[k].frag), hr=i=>+STAGES[i].time.split(":")[0];
+  const paras=[[0,12],[12,18],[18,25]].map(([a,b])=>f.filter((_,i)=>hr(i)>=a&&hr(i)<b).join(" ")).filter(Boolean);   // morning / afternoon / evening
+  const sign="Mindent összevetve tökéletes karácsonyi nap volt. Boldog karácsonyt, bárhogyan, bárhol és bárkivel ünnepled!";
+  show(`<div class="meta"><span>A képeslapod</span><span>December 18.</span></div>${prog(N)}
+    <div class="postcard"><div class="msg"><p class="dear">Kedves Olvasó,</p>${paras.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${sign}</p></div>
+    <aside class="side">
+      <svg class="stamp" viewBox="0 0 90 110" aria-hidden="true"><rect x="3" y="3" width="84" height="104" fill="#f6ead0" stroke="#2a2218" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="12" y="12" width="66" height="86" fill="#1d2a45"/><circle cx="62" cy="26" r="5" fill="#e8ecf2"/><rect x="30" y="38" width="30" height="40" fill="#f6bd62"/><path d="M45 38v40M30 58h30" stroke="#1d2a45" stroke-width="2.4"/><path d="M25 80h40" stroke="#e9e7dd" stroke-width="5"/></svg>
+      <svg class="pm" viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="40" r="32" fill="none" stroke="#2a2218" stroke-width="2"/><text x="38" y="37" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="11" fill="#2a2218">DEC 25.</text><text x="38" y="52" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="8" fill="#2a2218">OTTHON</text><path d="M72 24q9-7 16 0t16 0t16 0M72 40q9-7 16 0t16 0t16 0M72 56q9-7 16 0t16 0t16 0" fill="none" stroke="#2a2218" stroke-width="2"/></svg>
+      <div class="addr"><span>Címzett: te, december 24-én.</span><span></span><span></span></div>
+    </aside></div>
+    <div class="row"><button class="btn" id="again">Újra játszom</button><button class="btn ghost" id="copy">Képeslap másolása</button></div>`);
+  document.getElementById("again").onclick=intro;
+  const copy=document.getElementById("copy");
+  copy.onclick=async()=>{const text=["Kedves Te,",...paras,sign].join("\n\n");
+    try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove()}
+    copy.textContent="Másolva ✓"; setTimeout(()=>copy.textContent="Képeslap másolása",1800)};
+}
+addEventListener("keydown",e=>{const b=[...card.querySelectorAll(".choice")][+e.key-1]; if(b) b.click();});   // keys 1–4 pick an option
+intro();
+</script>
+</body>
+</html>
